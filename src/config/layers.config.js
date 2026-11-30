@@ -214,8 +214,8 @@ export const fichasLayersConfig = {
             filterConfig: {
                 provincia: "DPA_DESPRO",
                 delimitacion: "delimitaci",
-                mes: "fm_monit",
-                anio: "fm_monit",
+                mes: "fm_mntr",
+                anio: "fm_mntr",
                 dateFormat: "YYYY-MM-DD"
             }
         }
