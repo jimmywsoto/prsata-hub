@@ -89,7 +89,7 @@ export default function MultiSelect({
         className={`
           bg-gray-100 border border-[var(--color-border)]/10 px-3 py-2 text-sm
           cursor-pointer flex justify-between items-center
-          hover:bg-green-600 hover:text-white transition
+          hover:bg-green-700/80 hover:text-white transition
           ${style}
         `}
       >
@@ -132,7 +132,7 @@ export default function MultiSelect({
                 <li
                   key={i}
                   onClick={() => toggleOption(opt)}
-                  className="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer hover:bg-green-100"
+                  className="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer hover:bg-green-700/20"
                 >
                   <input type="checkbox" checked={checked} readOnly />
                   <span className="truncate">{opt}</span>
