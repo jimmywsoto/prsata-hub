@@ -42,7 +42,6 @@ import ResetPassPage from "./pages/ResetPassPage";
 import AdminPlanetCachePanel from "./pages/AdminPlanetCachePanel";
 
 import ReportGeneratorHTML from "./pages/ReportGeneratorHTML";
-import MapView from "./pages/WmsTesting";
 
 import FichasMonitoreo from "./pages/FichasMonitoreo";
 
@@ -284,11 +283,6 @@ function App() {
                                 <Route
                                     path="/register"
                                     element={<Register />}
-                                />
-
-                                <Route
-                                    path="/mapview"
-                                    element={<MapView />}
                                 />
 
                             </Routes>
