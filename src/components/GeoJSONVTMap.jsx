@@ -12,7 +12,7 @@ import geojsonvt from "geojson-vt";
 import proj4 from "proj4";
 import leafletImage from 'leaflet-image';
 import { toPng } from 'html-to-image';
-import { Layers, DownloadCloud } from 'lucide-react';
+import { Layers, DownloadCloud, MapPinned } from 'lucide-react';
 
 {/* -------------------------------------------------------- DATA */ }
 import "leaflet/dist/leaflet.css";
@@ -35,6 +35,7 @@ import { codMes, formatValue, parseDate } from "./CommonFunctions";
 import LayerControl from "./LayerControl";
 import WMSFeatureInfo from "./WMSFeatureInfo";
 import GeospatialExporter from "./GeospatialExporter";
+import MapCenter from "./MapCenter";
 
 {/* -------------------------------------------------------- MAIN FUNCTION */ }
 export default function GeoJSONVTMap({
@@ -68,6 +69,13 @@ export default function GeoJSONVTMap({
   const featureInfoAbortControllerRef = useRef(null);
 
   const [exporterOpen, setExporterOpen] = useState(false);
+  
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [locationInput, setLocationInput] = useState({
+    x: "",
+    y: "",
+    utm: false
+  });
 
   {/* ============================================================ INIT MAP */ }
   useEffect(() => {
@@ -113,15 +121,10 @@ export default function GeoJSONVTMap({
 
     mapInstance.current = map;
 
-    // Here 001
-    // ============================================================
     // WMS GETFEATUREINFO
-    // ============================================================
-
     map.on("click", handleMapClick);
 
-
-    // Creditos
+    // Credits
     map.attributionControl.setPrefix(false); // Elimina los créditos por defecto
 
     map.attributionControl.setPrefix(
@@ -273,8 +276,6 @@ export default function GeoJSONVTMap({
 
     });
 
-    //return () => map.remove();
-
     return () => {
 
       map.off("click", handleMapClick);
@@ -298,7 +299,7 @@ export default function GeoJSONVTMap({
 
     if (!map || !wmsLayersConfig?.length) return;
 
-    wmsLayersConfig.forEach(addWMSLayer); // Si sucede un error, mover a (Here 001)
+    wmsLayersConfig.forEach(addWMSLayer);
 
   }, [wmsLayersConfig]);
 
@@ -402,7 +403,6 @@ export default function GeoJSONVTMap({
     const res = await fetch(layer.url);
     const geojson = await res.json();
 
-    //addLayer(layer.id, geojson, layer.name, layer); //INIT VERSION
     addLayer(layer.id, geojson, layer.name, layer, filters);
   };
 
@@ -1462,19 +1462,25 @@ export default function GeoJSONVTMap({
           />
 
           {/* -------------------------------------------------------- PANEL - GEOMETRY TOOLS */}
-          {exporterOpen && (
-            <div className="flex bg-white w-64 rounded-lg shadow">
-              <GeospatialExporter 
-                data={data} 
-                open={exporterOpen} 
-                onClose={() => {
-                  setExporterOpen(false);
-                }}
-              />
-            </div>
-            
-          )}
+          <GeospatialExporter
+            data={data}
+            open={exporterOpen}
+            onClose={() => {
+              setExporterOpen(false);
+            }}
+          />
 
+          {/* -------------------------------------------------------- PANEL - MAP CENTER */}
+          <MapCenter
+            onSelectLocation={setLocation}
+            locationInput={locationInput}
+            setLocationInput={setLocationInput}
+            open={locationOpen}
+            onClose={() => {
+              setLocationOpen(false);
+            }}
+          />
+          
         </div>
 
         {/* ============================================================ BUTTONS BLOCK */ }
@@ -1506,6 +1512,21 @@ export default function GeoJSONVTMap({
             }
           >
             <DownloadCloud size={20} />
+            <span className="absolute bottom-7 left-4 bg-amber-300 text-amber-700 text-[9px] px-1 rounded-full">New</span>
+          </button>
+
+          {/* -------------------------------------------------------- CONTROL BUTTON - CENTER MAP */}
+          <button
+            type="button"
+            onClick={() => setLocationOpen( (value) => !value ) }
+            className="relative flex items-center justify-center rounded-full bg-white p-2 text-green-700/80 shadow-xl transition hover:bg-slate-100 cursor-pointer "
+            title={
+              locationOpen
+                ? "Ocultar"
+                : "Centrar Ubicación"
+            }
+          >
+            <MapPinned size={20} />
             <span className="absolute bottom-7 left-4 bg-amber-300 text-amber-700 text-[9px] px-1 rounded-full">New</span>
           </button>
 
