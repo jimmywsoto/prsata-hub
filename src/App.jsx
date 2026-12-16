@@ -1,8 +1,8 @@
 {/* 
     DEVELOPER: Jimmy W. Cabrera Soto (jimmy.cabrera@ambienteyenergia.gob.ec - jwsingenieria@gmail.com)
     CREATE AT: February, 2026.
-    UPDATED AT: October, 2026
-    VERSIÓN: 2.1.1
+    UPDATED AT: December, 2026
+    VERSIÓN: 2.1.2
 */}
 
 {/* -------------------------------------------------------- REACT */ }
@@ -42,6 +42,8 @@ import ResetPassPage from "./pages/ResetPassPage";
 import AdminPlanetCachePanel from "./pages/AdminPlanetCachePanel";
 
 import ReportGeneratorHTML from "./pages/ReportGeneratorHTML";
+import MapView from "./pages/WmsTesting";
+
 import FichasMonitoreo from "./pages/FichasMonitoreo";
 
 {/* -------------------------------------------------------- MAIN FUNCTION */ }
@@ -62,12 +64,6 @@ function App() {
     });
 
     const [stats, setStats] = useState({});
-    const [location, setLocation] = useState(null);
-    const [locationInput, setLocationInput] = useState({
-        x: "",
-        y: "",
-        utm: false
-    });
 
     return (
         <BrowserRouter>
@@ -92,11 +88,6 @@ function App() {
                                 }}
                                 filters={filters}
                                 setFilters={setFilters}
-                                onSelectLocation={setLocation}
-
-                                //Nuevo
-                                locationInput={locationInput}
-                                setLocationInput={setLocationInput}
                             />
                         }
 
@@ -109,7 +100,6 @@ function App() {
                                         <LandingPage
                                             externalLayers={layers}
                                             filters={filters}
-                                            location={location}
                                             onStats={(statistics => {
                                                 if (statistics) return setStats(statistics);
                                             })}
@@ -193,7 +183,6 @@ function App() {
                                                 <MainDashboard
                                                     externalLayers={layers}
                                                     filters={filters}
-                                                    location={location}
                                                     onStats={(statistics => {
                                                         if (statistics) return setStats(statistics);
                                                     })}
@@ -211,7 +200,6 @@ function App() {
                                                 <ReportGeneratorHTML
                                                     externalLayers={layers}
                                                     filters={filters}
-                                                    location={location}
                                                     onStats={(statistics => {
                                                         if (statistics) return setStats(statistics);
                                                     })}
@@ -229,7 +217,6 @@ function App() {
                                                 <FichasMonitoreoDashboard
                                                     externalLayers={layers}
                                                     filters={filters}
-                                                    location={location}
                                                     onStats={(statistics => {
                                                         if (statistics) return setStats(statistics);
                                                     })}
@@ -247,7 +234,6 @@ function App() {
                                                 <FichasMonitoreo
                                                     externalLayers={layers}
                                                     filters={filters}
-                                                    location={location}
                                                     onStats={(statistics => {
                                                         if (statistics) return setStats(statistics);
                                                     })}
@@ -256,7 +242,8 @@ function App() {
                                         </ProtectedRoute>
                                     }
                                 />
-                                
+
+
                                 <Route
                                     path="/seguimiento"
                                     element={
@@ -265,7 +252,6 @@ function App() {
                                                 <SeguimientoDashboard
                                                     externalLayers={layers}
                                                     filters={filters}
-                                                    location={location}
                                                     onStats={(statistics => {
                                                         if (statistics) return setStats(statistics);
                                                     })}
@@ -282,7 +268,6 @@ function App() {
                                                 <RegistroDashboard
                                                     externalLayers={layers}
                                                     filters={filters}
-                                                    location={location}
                                                     onStats={(statistics => {
                                                         if (statistics) return setStats(statistics);
                                                     })}
@@ -300,6 +285,12 @@ function App() {
                                     path="/register"
                                     element={<Register />}
                                 />
+
+                                <Route
+                                    path="/mapview"
+                                    element={<MapView />}
+                                />
+
                             </Routes>
                         </main>
 
@@ -309,9 +300,9 @@ function App() {
                     </div>
 
                     {/* FOOTER */}
-                    <footer className="h-10 flex items-center justify-center text-xs text-white">
+                    {/*<footer className="h-10 flex items-center justify-center text-xs text-white bg-red-500">
                         {META.copyright}
-                    </footer>
+                    </footer>*/}
 
                 </div>
             </ToastProvider>
