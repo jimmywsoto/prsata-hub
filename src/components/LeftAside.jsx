@@ -165,7 +165,7 @@ export default function LeftSidebar({
 
   return (
     config &&
-    <aside className="h-full w-64 shadow-xl z-30 transform transition-all duration-300 ease-in-out overflow-y-auto">
+    <aside className="h-full patterns-alt w-64 shadow-xl z-30 transform transition-all duration-300 ease-in-out overflow-y-auto">
       
       <div className="p-4 space-y-2">
 
