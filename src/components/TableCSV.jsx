@@ -23,7 +23,7 @@ const TableCSV = ({
             onClick={(e) => e.stopPropagation()}
         >
             {/* HEADER DEL MODAL */}
-            <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3 bg-green-700/80 text-white">
+            <div className="shrink-0 patterns-alt flex items-center justify-between gap-3 px-4 py-3 bg-green-700/80 text-green-700/80">
 
                 <div className="flex items-center gap-2 min-w-0">
                     <FileSpreadsheet size={20} />
@@ -36,7 +36,7 @@ const TableCSV = ({
                             Exportar datos del gráfico
                         </h2>
 
-                        <p className="text-xs text-green-100 truncate">
+                        <p className="text-xs text-green-700/80 truncate">
                             {filename}
                         </p>
                     </div>
@@ -47,7 +47,7 @@ const TableCSV = ({
                     title="Cerrar"
                     aria-label="Cerrar modal"
                     className="shrink-0 p-2 rounded-full
-                               hover:bg-green-800 cursor-pointer"
+                               hover:bg-green-700/20 cursor-pointer"
                     onClick={() => onClose(false)}
                 >
                     <X size={20} />
@@ -79,10 +79,10 @@ const TableCSV = ({
 
                         <thead className="sticky top-0 z-10 bg-gray-100">
                             <tr>
-                                <th className="px-4 py-2 text-left font-semibold border-b border-green-700/40">
+                                <th className="px-4 py-2 text-left font-semibold border-b border-green-700/20">
                                     Categoría
                                 </th>
-                                <th className="px-4 py-2 text-right font-semibold border-b border-green-700/40">
+                                <th className="px-4 py-2 text-right font-semibold border-b border-green-700/20">
                                     Recuento
                                 </th>
                             </tr>
