@@ -40,6 +40,7 @@ const ChartFullscreen = ({
                 flex-col
                 md:border
                 md:border-gray-300
+                patterns-alt
             "
         >
 
