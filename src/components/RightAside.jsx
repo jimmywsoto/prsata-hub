@@ -27,7 +27,7 @@ function CollapseCard({ id, title, icon, openId, setOpenId, children }) {
             {/* HEADER */}
             <div
                 onClick={toggle}
-                className={`flex items-center justify-between ${isOpen ? "bg-green-600 text-white" : "bg-gray-100"} hover:bg-green-600 hover:text-white rounded-lg p-3
+                className={`flex items-center justify-between ${isOpen ? "bg-green-700/80 text-white" : "bg-gray-100"} hover:bg-green-700/80 hover:text-white rounded-lg p-3
                  cursor-pointer transition`}
             >
                 <div className="flex items-center space-x-3">
@@ -68,7 +68,7 @@ export default function RightSidebar({ rightOpen, data }) {
         config &&
         < aside
             className={`
-                absolute top-0 right-0 h-full w-64
+                patterns-alt absolute top-0 right-0 h-full w-64
                 bg-white shadow-xl z-[5000] overflow-y-auto
                 transition-transform duration-200 scrollbar-none
                 ${rightOpen ? "translate-x-0" : "translate-x-full"}
@@ -79,13 +79,20 @@ export default function RightSidebar({ rightOpen, data }) {
                 <img src={META.logo} alt="Logo" className="w-full" />
 
                 {/* Título */}
-                <div className="border-b border-[var(--color-border)] pb-2">
-                    <h1 className="font-bold text-center text-xl leading-none">
+                <div className="">
+                    <h1 className="font-bold text-left text-xl leading-none">
                         {META.authority}
                     </h1>
                 </div>
 
-                <h2 className="font-semibold text-lg mb-3">
+                {/* Subtítulo */}
+                <div className="pb-2">
+                <h1 className="font-normal text-left text-md leading-none">
+                    {META.projectAliase} | {META.projectDesc}
+                </h1>
+                </div>
+
+                <h2 className="font-semibold text-lg mb-3 border-t border-green-700/20 border-dashed pt-2">
                     Resultados Tabulados
                 </h2>
 
@@ -240,7 +247,7 @@ function Table({ data = [], searchable = false }) {
             {/* TABLA */}
             <div className="max-h-96 overflow-y-auto rounded-lg shadow">
                 <table className="w-full text-sm border-collapse">
-                    <thead className="sticky top-0 bg-green-600 text-white z-10">
+                    <thead className="sticky top-0 bg-green-700/80 text-white z-10">
                         <tr>
                             <th
                                 className="p-2 cursor-pointer w-2/3 flex justify-left"
