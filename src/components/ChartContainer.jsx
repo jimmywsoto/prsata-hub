@@ -1,7 +1,8 @@
 {/* 
     DEVELOPER: Jimmy W. Cabrera Soto (jimmy.cabrera@ambienteyenergia.gob.ec - jwsingenieria@gmail.com)
     CREATE AT: October, 2026.
-    VERSIÓN: 2.1.1
+    UPDATED AT: December, 2026
+    VERSIÓN: 2.2.0
 */}
 
 {/* -------------------------------------------------------- COMPONENTS */ }
@@ -134,19 +135,23 @@ const ChartContainer = ({
     }, [data]);
 
     return (
-        <section className="flex flex-col h-full w-full overflow-hidden">
+        <section className="flex flex-col h-full w-full overflow-hidden border border-gray-700/10 rounded-lg">
 
             {/* HEADER */}
-            <div className="relative shrink-0 bg-green-700/80 w-full px-2 py-1 text-center font-bold text-sm md:text-lg text-white flex items-center justify-between">
-                <span className=" truncate">
-                    {json.title}
-                </span>
+            <div className="relative patterns-alt shrink-0 bg-green-700/80 w-full px-2 py-1 text-center font-semibold text-sm md:text-lg text-green-700/80 flex items-center justify-between">
+                
+                <div className="flex gap-2 items-center truncate">
+
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-700/80"/>
+                    <span className="truncate"> {json.title} </span>
+
+                </div>
 
                 <div className="flex gap-1">
 
                     <button
                         title="Info"
-                        className="bg-green-700/80 p-1 rounded-full hover:bg-green-800 cursor-pointer"
+                        className="bg-green-700/20 p-1 rounded-full hover:bg-green-700/50 cursor-pointer"
                         onClick={() => setOpenInfo((v) => !v)}
                     >
                         {!openInfo ? <Info size={14} /> : <ChevronUp size={14} />}
@@ -156,7 +161,7 @@ const ChartContainer = ({
                         type="button"
                         title="Previsualizar y exportar datos"
                         aria-label="Previsualizar y exportar datos"
-                        className="bg-green-700/80 p-1 rounded-full hover:bg-green-800 cursor-pointer"
+                        className="bg-green-700/20 p-1 rounded-full hover:bg-green-700/50 cursor-pointer"
                         onClick={() => setDownload(true)}
                     >
                         <FileSpreadsheet size={14} />
@@ -164,7 +169,7 @@ const ChartContainer = ({
 
                     <button
                         title="Fullscreen"
-                        className="bg-green-700/80 p-1 rounded-full hover:bg-green-800 cursor-pointer"
+                        className="bg-green-700/20 p-1 rounded-full hover:bg-green-700/50 cursor-pointer"
                         onClick={() => setOpenFullscreen((v) => !v)}
                     >
                         <Fullscreen size={14} />
