@@ -146,6 +146,21 @@ export const registryLayersConfig = {
             }
         },
         {
+            id: "db_sata",
+            url: "/data/DB_ALERTAS_SATA_P.geojson",
+            name: "Ubicación Alertas",
+            type: "tile",
+            pane: 'mediumPane',
+            attribution: '<a href="https://snmb.ambiente.gob.ec/snmb/">SNMB</a>',
+            style: { fill: "rgba(255, 179, 0, 0.92)", stroke: 'rgba(200, 3, 3, 0.20)', width: 1, radius: 3 },
+            filterConfig: {
+                anio: "ano",
+                mes: "fin",
+                delimitacion: "delimitaci",
+                provincia: "DPA_DESPRO"
+            }
+        },
+        {
             id: "alertas_2023",
             url: "/data/DB_ALERTAS_SATA_A_2023.geojson",
             name: "Alertas SATA - 2023",
@@ -266,3 +281,29 @@ export const landingLayersConfig = {
     ],
 }
 
+export const provinceLayersConfig = {
+    data: {},
+    defaultLayers: [
+        {
+            id: "provincias",
+            url: "/data/LAYER_PROVINCIAS.geojson",
+            name: "Provincias",
+            type: "tile",
+            pane: 'lowestPane',
+            attribution: '<a href="">CONALI</a>',
+            style: { fill: "rgba(87, 83, 83, 0.3)", stroke: 'rgba(255, 255, 255, 0.72)', width: 1.3 },
+        },
+        {
+            id: "alert",
+            url: "/data/LAYER_PROVINCIAS.geojson",
+            name: "Provincias en Alerta",
+            type: "tile",
+            pane: 'mediumPane',
+            attribution: '<a href="">SNMB</a>',
+            style: { fill: "#f4d03fbd", stroke: 'rgba(255, 255, 255, 0.72)', width: 1.3 },
+            filterConfig: {
+                provincia: "DPA_DESPRO"
+            }
+        },
+    ]
+}
