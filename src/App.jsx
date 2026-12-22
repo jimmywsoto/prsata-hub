@@ -2,7 +2,7 @@
     DEVELOPER: Jimmy W. Cabrera Soto (jimmy.cabrera@ambienteyenergia.gob.ec - jwsingenieria@gmail.com)
     CREATE AT: February, 2026.
     UPDATED AT: December, 2026
-    VERSIÓN: 2.1.2
+    VERSIÓN: 2.2.0
 */}
 
 {/* -------------------------------------------------------- REACT */ }
@@ -24,12 +24,13 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AccesibleRoute from "./components/AccesibleRoute";
 import SuperadminRoute from "./components/SuperadminRoute";
 import AdminRoute from "./components/AdminRoute";
-import PlanetMapViewer from "./components/PlanetMapViewer";
 import PlanetValidationViewer from "./components/PlanetValidationViewer";
 
 {/* -------------------------------------------------------- PAGES */ }
 import LandingPage from "./pages/Landing";
 import MainDashboard from "./pages/MainDashboard";
+import SataDashboard from "./pages/SataDashboard";
+import FichasDashboard from "./pages/FichasDashboard";
 import FichasMonitoreoDashboard from "./pages/FichasMonitoreoDashboard";
 import SeguimientoDashboard from "./pages/SeguimientoDashboard";
 import RegistroDashboard from "./pages/RegistroDashboard";
@@ -40,9 +41,7 @@ import AdminAccessRequestsPanel from "./pages/AdminAccessRequestPanel";
 import EditProfilePage from "./pages/EditProfilePage";
 import ResetPassPage from "./pages/ResetPassPage";
 import AdminPlanetCachePanel from "./pages/AdminPlanetCachePanel";
-
 import ReportGeneratorHTML from "./pages/ReportGeneratorHTML";
-
 import FichasMonitoreo from "./pages/FichasMonitoreo";
 
 {/* -------------------------------------------------------- MAIN FUNCTION */ }
@@ -66,20 +65,22 @@ function App() {
 
     return (
         <BrowserRouter>
+
             <ToastProvider>
+
                 <div className="h-screen flex flex-col">
 
-                    {/* NAVBAR */}
+                    {/* -------------------------------------------------------- NAVBAR */ }
                     <Navbar
                         user={user}
                         onToggleLeft={() => setLeftOpen(!leftOpen)}
                         onToggleRight={() => setRightOpen(!rightOpen)}
                     />
 
-                    {/* CUERPO */}
+                    {/* -------------------------------------------------------- BODY */ }
                     <div className="flex flex-1 overflow-hidden relative">
 
-                        {/* LEFT SIDEBAR */}
+                        {/* -------------------------------------------------------- LEFT SIDEBAR */ }
                         {leftOpen &&
                             <LeftSidebar
                                 onAddLayer={(layer) => {
@@ -90,9 +91,12 @@ function App() {
                             />
                         }
 
-                        {/* MAIN */}
+                        {/* -------------------------------------------------------- MAIN */ }
                         <main className="flex-1 overflow-y-auto bg-[var(--color-bg)]">
+
                             <Routes>
+
+                                {/* -------------------------------------------------------- LANDING PAGE */ }
                                 <Route
                                     path="/"
                                     element={
@@ -105,6 +109,20 @@ function App() {
                                         />
                                     }
                                 />
+
+                                {/* -------------------------------------------------------- LOGIN */ }
+                                <Route
+                                    path="/login"
+                                    element={<Login />}
+                                />
+                                
+                                {/* -------------------------------------------------------- REGISTER */ }
+                                <Route
+                                    path="/register"
+                                    element={<Register />}
+                                />
+
+                                {/* -------------------------------------------------------- WELCOME */ }
                                 <Route
                                     path="/welcome"
                                     element={
@@ -113,6 +131,8 @@ function App() {
                                         </ProtectedRoute>
                                     }
                                 />
+
+                                {/* -------------------------------------------------------- PROFILE */ }
                                 <Route
                                     path="/profile"
                                     element={
@@ -121,6 +141,8 @@ function App() {
                                         </ProtectedRoute>
                                     }
                                 />
+
+                                {/* -------------------------------------------------------- RESET PASS */ }
                                 <Route
                                     path="/reset-pass"
                                     element={
@@ -129,6 +151,8 @@ function App() {
                                         </ProtectedRoute>
                                     }
                                 />
+
+                                {/* -------------------------------------------------------- ACCESS PANEL */ }
                                 <Route
                                     path="/access-panel"
                                     element={
@@ -140,6 +164,7 @@ function App() {
                                     }
                                 />
 
+                                {/* -------------------------------------------------------- CACHE PLANET */ }
                                 <Route
                                     path="/cache-panel"
                                     element={
@@ -151,17 +176,7 @@ function App() {
                                     }
                                 />
 
-                                <Route
-                                    path="/planet-viewer"
-                                    element={
-                                        <ProtectedRoute>
-                                            <SuperadminRoute>
-                                                <PlanetMapViewer/>
-                                            </SuperadminRoute>
-                                        </ProtectedRoute>
-                                    }
-                                />
-
+                                {/* -------------------------------------------------------- PLANET VALIDATION VIEWER */ }
                                 <Route
                                     path="/planet-validation-viewer"
                                     element={
@@ -173,7 +188,25 @@ function App() {
                                     }
                                 />
 
+                                {/* -------------------------------------------------------- SATA DASHBOARD */ }
+                                <Route
+                                    path="/sata"
+                                    element={
+                                        <ProtectedRoute>
+                                            <AccesibleRoute>
+                                                <SataDashboard
+                                                    externalLayers={layers}
+                                                    filters={filters}
+                                                    onStats={(statistics => {
+                                                        if (statistics) return setStats(statistics);
+                                                    })}
+                                                />
+                                            </AccesibleRoute>
+                                        </ProtectedRoute>
+                                    }
+                                />
 
+                                {/* -------------------------------------------------------- OLD DASHBOARD */ }
                                 <Route
                                     path="/dashboard"
                                     element={
@@ -191,74 +224,7 @@ function App() {
                                     }
                                 />
 
-                                <Route
-                                    path="/report"
-                                    element={
-                                        <ProtectedRoute>
-                                            <AccesibleRoute>
-                                                <ReportGeneratorHTML
-                                                    externalLayers={layers}
-                                                    filters={filters}
-                                                    onStats={(statistics => {
-                                                        if (statistics) return setStats(statistics);
-                                                    })}
-                                                />
-                                            </AccesibleRoute>
-                                        </ProtectedRoute>
-                                    }
-                                />
-
-                                <Route
-                                    path="/fichas"
-                                    element={
-                                        <ProtectedRoute>
-                                            <AccesibleRoute>
-                                                <FichasMonitoreoDashboard
-                                                    externalLayers={layers}
-                                                    filters={filters}
-                                                    onStats={(statistics => {
-                                                        if (statistics) return setStats(statistics);
-                                                    })}
-                                                />
-                                            </AccesibleRoute>
-                                        </ProtectedRoute>
-                                    }
-                                />
-
-                                <Route
-                                    path="/fichas-monitoreo"
-                                    element={
-                                        <ProtectedRoute>
-                                            <AccesibleRoute>
-                                                <FichasMonitoreo
-                                                    externalLayers={layers}
-                                                    filters={filters}
-                                                    onStats={(statistics => {
-                                                        if (statistics) return setStats(statistics);
-                                                    })}
-                                                />
-                                            </AccesibleRoute>
-                                        </ProtectedRoute>
-                                    }
-                                />
-
-
-                                <Route
-                                    path="/seguimiento"
-                                    element={
-                                        <ProtectedRoute>
-                                            <SuperadminRoute>
-                                                <SeguimientoDashboard
-                                                    externalLayers={layers}
-                                                    filters={filters}
-                                                    onStats={(statistics => {
-                                                        if (statistics) return setStats(statistics);
-                                                    })}
-                                                />
-                                            </SuperadminRoute>
-                                        </ProtectedRoute>
-                                    }
-                                />
+                                {/* -------------------------------------------------------- OLD REGISTRY */ }
                                 <Route
                                     path="/registro"
                                     element={
@@ -276,30 +242,115 @@ function App() {
                                         </ProtectedRoute>
                                     }
                                 />
+
+                                {/* -------------------------------------------------------- REPORT GENERATOR */ }
                                 <Route
-                                    path="/login"
-                                    element={<Login />}
+                                    path="/report"
+                                    element={
+                                        <ProtectedRoute>
+                                            <AccesibleRoute>
+                                                <ReportGeneratorHTML
+                                                    externalLayers={layers}
+                                                    filters={filters}
+                                                    onStats={(statistics => {
+                                                        if (statistics) return setStats(statistics);
+                                                    })}
+                                                />
+                                            </AccesibleRoute>
+                                        </ProtectedRoute>
+                                    }
                                 />
+
+                                {/* -------------------------------------------------------- FICHAS */ }
                                 <Route
-                                    path="/register"
-                                    element={<Register />}
+                                    path="/fichas"
+                                    element={
+                                        <ProtectedRoute>
+                                            <AccesibleRoute>
+                                                <FichasMonitoreoDashboard
+                                                    externalLayers={layers}
+                                                    filters={filters}
+                                                    onStats={(statistics => {
+                                                        if (statistics) return setStats(statistics);
+                                                    })}
+                                                />
+                                            </AccesibleRoute>
+                                        </ProtectedRoute>
+                                    }
+                                />
+
+                                {/* -------------------------------------------------------- FICHAS */ }
+                                <Route
+                                    path="/fichas-dashboard"
+                                    element={
+                                        <ProtectedRoute>
+                                            <AccesibleRoute>
+                                                <FichasDashboard
+                                                    externalLayers={layers}
+                                                    filters={filters}
+                                                    onStats={(statistics => {
+                                                        if (statistics) return setStats(statistics);
+                                                    })}
+                                                />
+                                            </AccesibleRoute>
+                                        </ProtectedRoute>
+                                    }
+                                />
+
+                                {/* -------------------------------------------------------- FICHAS MONITOREO */ }
+                                <Route
+                                    path="/fichas-monitoreo"
+                                    element={
+                                        <ProtectedRoute>
+                                            <AccesibleRoute>
+                                                <FichasMonitoreo
+                                                    externalLayers={layers}
+                                                    filters={filters}
+                                                    onStats={(statistics => {
+                                                        if (statistics) return setStats(statistics);
+                                                    })}
+                                                />
+                                            </AccesibleRoute>
+                                        </ProtectedRoute>
+                                    }
+                                />
+
+                                {/* -------------------------------------------------------- SEGUIMIENTO */ }
+                                <Route
+                                    path="/seguimiento"
+                                    element={
+                                        <ProtectedRoute>
+                                            <SuperadminRoute>
+                                                <SeguimientoDashboard
+                                                    externalLayers={layers}
+                                                    filters={filters}
+                                                    onStats={(statistics => {
+                                                        if (statistics) return setStats(statistics);
+                                                    })}
+                                                />
+                                            </SuperadminRoute>
+                                        </ProtectedRoute>
+                                    }
                                 />
 
                             </Routes>
+
                         </main>
 
-                        {/* RIGHT SIDEBAR */}
+                        {/* -------------------------------------------------------- RIGHT SIDEBAR */ }
                         {<RightSidebar rightOpen={rightOpen} data={stats} />}
 
                     </div>
 
-                    {/* FOOTER */}
+                    {/* -------------------------------------------------------- FOOTER */ }
                     {/*<footer className="h-10 flex items-center justify-center text-xs text-white bg-red-500">
                         {META.copyright}
                     </footer>*/}
 
                 </div>
+
             </ToastProvider>
+
         </BrowserRouter>
     );
 }
