@@ -18,7 +18,7 @@ import { FIELD_ALIASES, VISIBLE_FIELDS } from "../data/dataMeta";
 import { baseMapsConfig } from "../config/basemaps.config";
 import { wmsLayersConfig } from "../config/wmsLayers.config";
 import { panesConfig } from "../config/panes.config";
-import { registryLayersConfig, provinceLayersConfig } from "../config/layers.config";
+import { mainLayersConfig, provinceLayersConfig } from "../config/layers.config";
 import { latestAlerts } from "../config/latestAlerts.config";
 import { jsonChartRD1 } from "../config/registerDashboard.config";
 import { jsonChart1, jsonChart2, jsonChart3 } from "../config/mainDashboard.config";
@@ -338,7 +338,7 @@ export default function SataDashboard({
                                     },
                                     pane: "highestPane",
                                 }}
-                                defaultLayers={registryLayersConfig.defaultLayers}
+                                defaultLayers={mainLayersConfig.defaultLayers}
                                 externalLayers={externalLayers}
                                 filters={filters}
                                 onMapReady={(api) => {
