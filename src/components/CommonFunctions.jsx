@@ -382,6 +382,41 @@ export function multiGroupBy(
     });
 }
 
+export function reduceField(
+    source,
+    campo,
+    options={},
+) {
+    
+    const features = source?.features || [];
+    var conteo = 0;
+
+    const {
+        rounding = 6,
+    } = options;
+
+    for (const f of features) {
+        let val = f?.properties?.[campo];
+
+        if (typeof val === "string") {
+            // Reemplaza coma decimal por punto y elimina espacios
+            val = val.trim().replace(",", ".");
+        }
+
+        const num = Number(val);
+
+        // Solo suma si es un número válido (ignora null, undefined, "" y NaN)
+        if (!Number.isNaN(num)) {
+            conteo += num;
+        }
+
+    }
+
+    const roundedCount = conteo.toFixed(rounding)
+
+    return roundedCount;
+}
+
 {/* ============================================================ FUNCTION: Order by params */ }
 export function ordenarEstadistica(
     statsArray,
