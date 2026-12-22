@@ -2,8 +2,8 @@ export const META = {
     developer: 'Ing. Jimmy W. Cabrera Soto',
     authority: 'SISTEMA NACIONAL DE MONITOREO DE BOSQUES',
     projectAliase: 'PR-SATA',
-    projectDesc: 'Plataforma de Reportes de Alertas Tempranas por Deforestación',
-    copyright: '© 2026 PR-SATA Plataforma de Reportes de Alertas SATA v2.1.1 | Ministerio de Ambiente y Energía',
+    projectDesc: 'Plataforma de Reportes de Alertas Tempranas por Deforestación v2.2.0',
+    copyright: '© 2026 PR-SATA Plataforma de Reportes de Alertas SATA v2.2.0 | Ministerio de Ambiente y Energía',
     logo: "/Logo-MAE.png"
 }
 
@@ -83,6 +83,11 @@ export const NAVBAR_TITLES = {
     compacted: 'PR-SATA'
   },
 
+    "/sata": {
+    extended: 'PR-SATA | Dashboard de Alertas Tempranas por Deforestación',
+    compacted: 'Dashboard Alertas'
+  },
+
   "/dashboard": {
     extended: 'PR-SATA | Dashboard de Alertas Tempranas por Deforestación',
     compacted: 'Dashboard Alertas'
@@ -98,7 +103,7 @@ export const NAVBAR_TITLES = {
     compacted: 'Dashboard Seguimiento'
   },
 
-  "/fichas": {
+  "/fichas-dashboard": {
     extended: 'PR-SATA | Dashboard de Fichas de Monitoreo Satelital',
     compacted: 'Dashboard Fichas'
   },
