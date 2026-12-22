@@ -95,6 +95,7 @@ export const myChartThemeOptions = {
 {/* -------------------------------------------------------- MAIN FUNCTION */ }
 export default function AttributesTable({
     features = [],
+    schema = 'basic',
     mapApiRef,
     onClicked,
 }) {
@@ -114,7 +115,7 @@ export default function AttributesTable({
             };
 
             {/* -------------------------------------------------------- DYNAMIC FIELDS */ }
-            VISIBLE_FIELDS.basic.forEach((field) => {
+            VISIBLE_FIELDS[schema].forEach((field) => {
                 row[field] = feature.properties[field];
             });
 
@@ -188,7 +189,7 @@ export default function AttributesTable({
     {/* -------------------------------------------------------- COLUMN DEFINITIONS */ }
     const columnDefs = useMemo(() => {
 
-        const dynamicColumns = VISIBLE_FIELDS.basic.map((field) => {
+        const dynamicColumns = VISIBLE_FIELDS[schema].map((field) => {
 
             const isSeverity = field === "severidad";
 
