@@ -5,6 +5,11 @@ export const accessPanelsRoutes = {
         right:false
     },
 
+    "/sata": {
+        left:true,
+        right:true
+    },
+
     "/dashboard": {
         left:true,
         right:true
@@ -26,6 +31,11 @@ export const accessPanelsRoutes = {
     },
 
     "/fichas-monitoreo": {
+        left:true,
+        right:true
+    },
+
+    "/fichas-dashboard": {
         left:true,
         right:true
     },
