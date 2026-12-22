@@ -1,7 +1,8 @@
 {/* 
     DEVELOPER: Jimmy W. Cabrera Soto (jimmy.cabrera@ambienteyenergia.gob.ec - jwsingenieria@gmail.com)
     CREATE AT: September, 2026.
-    VERSIÓN: 2.1.0
+    UPDATED AT: December, 2026.
+    VERSIÓN: 2.2.0
 */}
 
 /*
@@ -54,7 +55,7 @@ export const mainLayersConfig = {
             url: "/data/LAYER_PROVINCIAS.geojson",
             name: "Provincias",
             type: "tile",
-            pane: 'lowestPane',
+            pane: 'mediumPane',
             attribution: '<a href="">CONALI</a>',
             style: { fill: "rgba(87, 83, 83, 0.3)", stroke: 'rgba(255, 255, 255, 0.72)', width: 1.3 },
             filterConfig: {
@@ -138,7 +139,7 @@ export const registryLayersConfig = {
             url: "/data/LAYER_PROVINCIAS.geojson",
             name: "Provincias",
             type: "tile",
-            pane: 'lowestPane',
+            pane: 'mediumPane',
             attribution: '<a href="">CONALI</a>',
             style: { fill: "rgba(87, 83, 83, 0.3)", stroke: 'rgba(255, 255, 255, 0.72)', width: 1.3 },
             filterConfig: {
@@ -207,7 +208,7 @@ export const fichasLayersConfig = {
             url: "/data/LAYER_PROVINCIAS.geojson",
             name: "Provincias",
             type: "tile",
-            pane: 'lowestPane',
+            pane: 'mediumPane',
             attribution: '<a href="">CONALI</a>',
             style: { fill: "rgba(87, 83, 83, 0.3)", stroke: 'rgba(255, 255, 255, 0.72)', width: 1.3 },
             filterConfig: {
@@ -245,7 +246,7 @@ export const seguimientoLayersConfig = {
             url: "/data/LAYER_PROVINCIAS.geojson",
             name: "Provincias",
             type: "tile",
-            pane: 'lowestPane',
+            pane: 'mediumPane',
             attribution: '<a href="">CONALI</a>',
             style: { fill: "rgba(87, 83, 83, 0.3)", stroke: 'rgba(255, 255, 255, 0.72)', width: 1.3 },
             filterConfig: {
@@ -263,7 +264,7 @@ export const landingLayersConfig = {
             url: "/data/LAYER_PROVINCIAS.geojson",
             name: "Provincias",
             type: "tile",
-            pane: 'lowestPane',
+            pane: 'mediumPane',
             style: { fill: "rgba(87, 83, 83, 0.3)", stroke: 'rgba(255, 255, 255, 0.72)', width: 1.3 },
             filterConfig: {
                 provincia: "DPA_DESPRO"
@@ -289,7 +290,7 @@ export const provinceLayersConfig = {
             url: "/data/LAYER_PROVINCIAS.geojson",
             name: "Provincias",
             type: "tile",
-            pane: 'lowestPane',
+            pane: 'mediumPane',
             attribution: '<a href="">CONALI</a>',
             style: { fill: "rgba(87, 83, 83, 0.3)", stroke: 'rgba(255, 255, 255, 0.72)', width: 1.3 },
         },
