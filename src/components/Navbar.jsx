@@ -28,6 +28,8 @@ import {
     TriangleAlert,
     MapPin,
     CalendarDays,
+    Satellite,
+    Siren
 } from 'lucide-react';
 
 import { NAVBAR_TITLES } from "../data/dataMeta";
@@ -81,40 +83,24 @@ const Navbar = ({
             show: true,
             style: "text-gray-500 hover:text-white bg-gray-300 hover:bg-[var(--color-hover)] rounded-t",
         },
-        
         {
-            icon: LayoutDashboard,
-            label: "Dashboard de Alertas",
-            path: "/dashboard",
+            icon: Siren,
+            label: "Alertas Tempranas",
+            path: "/sata",
             show: true,
             style: "text-gray-500 hover:text-white bg-gray-200 hover:bg-[var(--color-hover)]",
         },
-        
         {
-            icon: TriangleAlert,
-            label: "Registro de Alertas",
-            path: "/registro",
+            icon: Satellite,
+            label: "Monitoreo Satelital",
+            path: "/fichas-dashboard",
             show: true,
             style: "text-gray-500 hover:text-white bg-gray-300 hover:bg-[var(--color-hover)]",
-        },
-        {
-            icon: CalendarDays,
-            label: "Dashboard de Fichas",
-            path: "/fichas",
-            show: true,
-            style: "text-gray-500 hover:text-white bg-gray-200 hover:bg-[var(--color-hover)]",
         },
         {
             icon: CalendarDays,
             label: "Registro de Fichas",
             path: "/fichas-monitoreo",
-            show: true,
-            style: "text-gray-500 hover:text-white bg-gray-300 hover:bg-[var(--color-hover)]",
-        },
-        {
-            icon: User,
-            label: "Editar perfil",
-            path: "/profile",
             show: true,
             style: "text-gray-500 hover:text-white bg-gray-200 hover:bg-[var(--color-hover)]",
         },
@@ -122,6 +108,20 @@ const Navbar = ({
             icon: FileText,
             label: "Generar Reporte",
             path: "/report",
+            show: true,
+            style: "text-gray-500 hover:text-white bg-gray-300 hover:bg-[var(--color-hover)]",
+        },
+        {
+            icon: SatelliteDish,
+            label: "Val-SAT",
+            path: "/planet-validation-viewer",
+            show: ["superadmin", "admin"].includes(user?.role),
+            style: "text-gray-500 hover:text-white bg-gray-200 hover:bg-[var(--color-hover)]",
+        },
+        {
+            icon: User,
+            label: "Editar perfil",
+            path: "/profile",
             show: true,
             style: "text-gray-500 hover:text-white bg-gray-300 hover:bg-[var(--color-hover)]",
         },
@@ -139,13 +139,33 @@ const Navbar = ({
             show: user?.role === "superadmin",
             style: "text-gray-500 hover:text-white bg-gray-300 hover:bg-[var(--color-hover)]",
         },
+        
+        {/* DEPRECATED - SUPERADMIN ONLY */},
+
         {
-            icon: SatelliteDish,
-            label: "Val-SAT",
-            path: "/planet-validation-viewer",
-            show: ["superadmin", "admin"].includes(user?.role),
+            icon: LayoutDashboard,
+            label: "Dashboard de Alertas",
+            path: "/dashboard",
+            show: user?.role === "superadmin",
             style: "text-gray-500 hover:text-white bg-gray-200 hover:bg-[var(--color-hover)]",
         },
+        
+        {
+            icon: TriangleAlert,
+            label: "Registro de Alertas",
+            path: "/registro",
+            show: user?.role === "superadmin",
+            style: "text-gray-500 hover:text-white bg-gray-300 hover:bg-[var(--color-hover)]",
+        },
+
+        {
+            icon: CalendarDays,
+            label: "Dashboard de Fichas",
+            path: "/fichas",
+            show: user?.role === "superadmin",
+            style: "text-gray-500 hover:text-white bg-gray-200 hover:bg-[var(--color-hover)]",
+        },
+
         {
             icon: MapPin,
             label: "Atención a Alertas",
@@ -154,7 +174,7 @@ const Navbar = ({
             style: "text-gray-500 hover:text-white bg-gray-300 hover:bg-[var(--color-hover)]",
         },
     ];
-    
+
     return (
         <header className="h-12 flex items-center justify-between px-4 py-2 bg-green-700 text-white shadow-md">
 
