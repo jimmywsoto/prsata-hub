@@ -1,7 +1,8 @@
 {/* 
     DEVELOPER: Jimmy W. Cabrera Soto (jimmy.cabrera@ambienteyenergia.gob.ec - jwsingenieria@gmail.com)
     CREATE AT: February, 2026.
-    VERSIÓN: 2.0.0
+    UPDATED AT: December, 2026.
+    VERSIÓN: 2.2.0
 */}
 
 {/* -------------------------------------------------------- REACT */ }
@@ -47,7 +48,7 @@ export default function Login() {
       const success = await login(data.token);
 
       if (success) {
-        navigate('/dashboard');
+        navigate('/sata');
         showToast("Login success.", "success");
       } else {
         setError('No fue posible validar la sesión');
@@ -69,7 +70,7 @@ export default function Login() {
       <div className="absolute inset-0 patterns" />
 
       {/* -------------------------------------------------------- CARD */}
-      <div className="card-pattern w-full max-w-md z-10 m-6 p-8 rounded-xl shadow-xl animate-fadeIn">
+      <div className="card-pattern w-full max-w-md z-10 m-6 p-8 rounded-lg shadow-xl animate-fadeIn">
         
         {/* -------------------------------------------------------- LOGO */}
         <img
@@ -79,10 +80,10 @@ export default function Login() {
         />
 
         {/* -------------------------------------------------------- TITLES */}
-        <h2 className="text-3xl font-bold text-center">
+        <h2 className="text-3xl font-bold text-center text-green-700/80">
             Inicia sesión en {META.projectAliase}
         </h2>
-        <h3 className="card-text-main text-xl font-semibold mb-4 leading-6 text-center border-b border-dashed border-gray-400 pb-2">
+        <h3 className="card-text-main text-lg tracking-wider mb-4 leading-6 text-center border-b border-dashed border-gray-400 pb-2">
             {META.projectDesc}
         </h3>
         
@@ -130,7 +131,7 @@ export default function Login() {
             className={`w-full flex items-center justify-center gap-2 font-semibold py-2 rounded-lg transition text-white cursor-pointer
               ${loading
                 ? 'bg-green-700 cursor-not-allowed'
-                : 'bg-green-500 hover:bg-green-600'}
+                : 'bg-green-700/80 hover:bg-green-700'}
             `}
           >
             {loading ? (
@@ -147,7 +148,7 @@ export default function Login() {
         {/* -------------------------------------------------------- FOOTER */}
         <div className="card-text-main mt-6 text-right text-sm italic">
           ¿No tienes una cuenta?{' '}
-          <a href="/register" className="text-green-500 hover:underline">
+          <a href="/register" className="text-green-700/60 hover:underline">
             Regístrate
           </a>
         </div>
