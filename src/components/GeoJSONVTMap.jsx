@@ -1,8 +1,8 @@
 {/* 
     DEVELOPER: Jimmy W. Cabrera Soto (jimmy.cabrera@ambienteyenergia.gob.ec - jwsingenieria@gmail.com)
     CREATE AT: February, 2026.
-    UPDATED AT: November, 2026
-    VERSIÓN: 2.1.2
+    UPDATED AT: December, 2026
+    VERSIÓN: 2.2.0
 */}
 
 {/* -------------------------------------------------------- REACT */ }
@@ -13,6 +13,7 @@ import proj4 from "proj4";
 import leafletImage from 'leaflet-image';
 import { toPng } from 'html-to-image';
 import { Layers, DownloadCloud, MapPinned } from 'lucide-react';
+import { createRoot } from "react-dom/client";
 
 {/* -------------------------------------------------------- DATA */ }
 import "leaflet/dist/leaflet.css";
@@ -23,12 +24,9 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import { FullScreen } from 'leaflet.fullscreen'
 import "leaflet.fullscreen/dist/Control.FullScreen.css";
 
-proj4.defs(
-  "EPSG:32717",
-  "+proj=utm +zone=17 +south +datum=WGS84 +units=m +no_defs"
-);
+proj4.defs("EPSG:32717", "+proj=utm +zone=17 +south +datum=WGS84 +units=m +no_defs");
 
-const API_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3000"; //const API_URL = 'http://localhost:3000'
+const API_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
 
 {/* -------------------------------------------------------- COMPONENTS */ }
 import { codMes, formatValue, parseDate } from "./CommonFunctions";
@@ -36,9 +34,11 @@ import LayerControl from "./LayerControl";
 import WMSFeatureInfo from "./WMSFeatureInfo";
 import GeospatialExporter from "./GeospatialExporter";
 import MapCenter from "./MapCenter";
+import { FeaturePopupTable } from "./FeaturePopupTable";
 
 {/* -------------------------------------------------------- MAIN FUNCTION */ }
 export default function GeoJSONVTMap({
+  mapOptions = {},
   baseMapsConfig,
   wmsLayersConfig,
   panesConfig,
@@ -77,15 +77,18 @@ export default function GeoJSONVTMap({
     utm: false
   });
 
+  const {
+    mapZoom = 6,
+    mapCenter = [-2, -78],
+  } = mapOptions;
+
   {/* ============================================================ INIT MAP */ }
   useEffect(() => {
-    const map = L.map(mapRef.current).setView([-2, -78], 6);
+    const map = L.map(mapRef.current).setView(mapCenter, mapZoom);
 
     // Build panes from config file
     Object.entries(panesConfig).forEach(([name, zIndex]) => {
-      if (!map.getPane(name)) {
-        map.createPane(name);
-      }
+      if (!map.getPane(name)) { map.createPane(name) }
       map.getPane(name).style.zIndex = zIndex;
     });
 
@@ -108,28 +111,18 @@ export default function GeoJSONVTMap({
       }
     });
 
-    if (!defaultId) {
-      defaultId =
-        Object.keys(baseMapsRef.current)[0];
-    }
+    if (!defaultId) { defaultId = Object.keys(baseMapsRef.current)[0] }
 
     const defaultBasemap = baseMapsRef.current[defaultId];
-
     defaultBasemap.layer.addTo(map);
-
     setActiveBasemap(defaultId);
 
     mapInstance.current = map;
+    
+    map.on("click", handleMapClick); // WMS GETFEATUREINFO
 
-    // WMS GETFEATUREINFO
-    map.on("click", handleMapClick);
-
-    // Credits
-    map.attributionControl.setPrefix(false); // Elimina los créditos por defecto
-
-    map.attributionControl.setPrefix(
-      '<a href="mailto:jimmy.cabrera@ambienteyenergia.gob.ec">PR-SATA © 2026</a>'
-    );
+    map.attributionControl.setPrefix(false); 
+    map.attributionControl.setPrefix('<a href="mailto:jimmy.cabrera@ambienteyenergia.gob.ec">PR-SATA © 2026</a>');
 
     // Custom FullScreen Control ------------
     map.addControl(new FullScreen({
@@ -176,28 +169,11 @@ export default function GeoJSONVTMap({
         });
       },
 
-      exportImageDeprecated: async () => {
-        return new Promise((resolve, reject) => {
-          leafletImage(map, (err, canvas) => {
-            if (err) {
-              reject(err);
-              return;
-            }
-
-            resolve(
-              canvas.toDataURL("image/png")
-            );
-          });
-        });
-      },
-
       exportImageLeaflet: async () => {
 
         map.invalidateSize();
 
-        await new Promise(resolve =>
-          requestAnimationFrame(resolve)
-        );
+        await new Promise(resolve => requestAnimationFrame(resolve));
 
         return new Promise((resolve, reject) => {
 
@@ -223,19 +199,8 @@ export default function GeoJSONVTMap({
 
         map.invalidateSize();
 
-        await new Promise(resolve =>
-          requestAnimationFrame(resolve)
-        );
-
-        await new Promise(resolve =>
-          setTimeout(resolve, 150)
-        );
-
-        console.log(
-          map.getCenter(),
-          map.getZoom(),
-          map.getBounds()
-        );
+        await new Promise(resolve => requestAnimationFrame(resolve) );
+        await new Promise(resolve => setTimeout(resolve, 150));
 
         return await toPng(
           mapRef.current,
@@ -248,22 +213,12 @@ export default function GeoJSONVTMap({
 
       exportImage: async () => {
 
-        const map =
-          mapInstance.current;
-
+        const map = mapInstance.current;
         map.invalidateSize();
 
-        await new Promise(resolve =>
-          requestAnimationFrame(resolve)
-        );
-
-        await new Promise(resolve =>
-          requestAnimationFrame(resolve)
-        );
-
-        await new Promise(resolve =>
-          setTimeout(resolve, 100)
-        );
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        await new Promise(resolve => setTimeout(resolve, 100));
 
         return await toPng(
           map.getContainer(),
@@ -294,20 +249,15 @@ export default function GeoJSONVTMap({
 
   {/* ============================================================ LOAD WMS LAYERS */ }
   useEffect(() => {
-
     const map = mapInstance.current;
-
     if (!map || !wmsLayersConfig?.length) return;
-
     wmsLayersConfig.forEach(addWMSLayer);
-
   }, [wmsLayersConfig]);
 
   {/* ============================================================ LOAD LAYERS */ }
   useEffect(() => {
     if (initializedRef.current) return;
     initializedRef.current = true;
-
     defaultLayers.forEach(loadLayerFromUrl);
   }, []);
 
@@ -531,10 +481,7 @@ export default function GeoJSONVTMap({
       attribution = "",
       visible = true,
       proxy = true,
-
-      // ========================================================
       // GetFeatureInfo
-      // ========================================================
       queryable = false,
       infoFormat = "application/json",
       crs = "EPSG:3857",
@@ -549,89 +496,37 @@ export default function GeoJSONVTMap({
 
     const safePane = map.getPane(pane) ? pane : "lowestPane";
 
-     /*
-     * ============================================================
-     * PROXY
-     * ============================================================
-     */
-
+    {/* -------------------------------------------------------- PROXY */ }
     let layerUrl = url;
     const proxyUrl = `${API_URL}/api/wms/proxy`;
 
-    if (proxy) {
+    if (proxy) {layerUrl = proxyUrl;}
 
-        /*
-         * Leaflet agregará posteriormente:
-         *
-         * SERVICE=WMS
-         * REQUEST=GetMap
-         * LAYERS=...
-         * BBOX=...
-         * WIDTH=...
-         * HEIGHT=...
-         *
-         * El parámetro target identifica al
-         * servidor WMS real.
-         */
-
-        layerUrl = proxyUrl;
-    }
-
-    /*
-     * ============================================================
-     * OPCIONES LEAFLET
-     * ============================================================
-     */
-
+    {/* -------------------------------------------------------- LEAFLET OPTIONS */ }
     const wmsOptions = {
-
-        layers,
-
-        format,
-
-        transparent,
-
-        version,
-
-        opacity,
-
-        pane: safePane,
-
-        attribution
+      layers,
+      format,
+      transparent,
+      version,
+      opacity,
+      pane: safePane,
+      attribution
     };
 
-    /*
-     * ============================================================
-     * TARGET DEL WMS
-     * ============================================================
-     */
-
+    {/* -------------------------------------------------------- WMS TARGET */ }
     if (proxy) {
       wmsOptions.target = url;
     }
 
-    /*
-     * ============================================================
-     * CREAR CAPA
-     * ============================================================
-    */
+    {/* -------------------------------------------------------- MAKING LAYER */ }
+    const layer = L.tileLayer.wms(
+      layerUrl,
+      wmsOptions
+    );
 
-    const layer =
-      L.tileLayer.wms(
-        layerUrl,
-        wmsOptions
-      );
+    if (visible) {layer.addTo(map);}
 
-    if (visible) {
-      layer.addTo(map);
-    }
-
-    /*
-     * ============================================================
-     * REGISTRAR CAPA
-     * ============================================================
-     */
-
+    {/* -------------------------------------------------------- REGISTRY LAYER */ }
     layersRef.current[id] = {
       id,
       name,
@@ -648,12 +543,7 @@ export default function GeoJSONVTMap({
       config
     };
 
-    /*
-     * ============================================================
-     * ACTUALIZAR LAYERS
-     * ============================================================
-     */
-
+    {/* -------------------------------------------------------- UPDATE LAYERS */ }
     setLayers(prev => [
       ...prev,
       {
@@ -666,16 +556,13 @@ export default function GeoJSONVTMap({
   };
 
   const removeLayer = (id) => {
-    const map =
-      mapInstance.current;
+    const map = mapInstance.current;
 
-    const item =
-      layersRef.current[id];
+    const item = layersRef.current[id];
 
     if (!item) return;
 
     map.removeLayer(item.layer);
-
     delete layersRef.current[id];
 
     setLayers((prev) =>
@@ -686,16 +573,11 @@ export default function GeoJSONVTMap({
   };
 
   const toggleLayer = (id) => {
-    const map =
-      mapInstance.current;
-
-    const item =
-      layersRef.current[id];
+    const map = mapInstance.current;
+    const item = layersRef.current[id];
 
     if (!item) return;
-
-    const visible =
-      !map.hasLayer(item.layer);
+    const visible = !map.hasLayer(item.layer);
 
     if (visible) {
       item.layer.addTo(map);
@@ -755,7 +637,7 @@ export default function GeoJSONVTMap({
       const p = f.properties;
       if (!p) return false;
 
-      // 🔹 Manejo de fecha (una sola vez)
+      // Manejo de fecha (una sola vez)
       let fecha = null;
 
       if (mes || anio) {
@@ -766,7 +648,7 @@ export default function GeoJSONVTMap({
       const featureMes = fecha ? codMes(fecha.getMonth() + 1) : null;
       const featureAnio = fecha ? fecha.getFullYear() : null;
 
-      // 🔹 Evaluaciones
+      // Evaluaciones
       const condiciones = [];
 
       // Año
@@ -818,7 +700,6 @@ export default function GeoJSONVTMap({
     const selected = baseMapsRef.current[id];
 
     if (!selected) return;
-
     selected.layer.addTo(map);
 
     setActiveBasemap(id);
@@ -877,7 +758,7 @@ export default function GeoJSONVTMap({
     }
   };
 
-  // ================================================= GETFEATUREINFO FUNCTIONS
+  {/* ============================================================ GET FEATUREINFO FUNCTIONS */ }
   const getFeatureInfoUrl = (map, layerConfig, latlng) => {
     const version = layerConfig.version || "1.3.0";
     const infoFormat = layerConfig.infoFormat || "application/json";
@@ -886,13 +767,9 @@ export default function GeoJSONVTMap({
     // Punto del clic en coordenadas de pantalla
     // ------------------------------------------------------------
     const point = map.latLngToContainerPoint(latlng);
-
     const size = map.getSize();
 
-    // ------------------------------------------------------------
-    // BBOX en el CRS utilizado por Leaflet
-    // Leaflet utiliza EPSG:3857 por defecto
-    // ------------------------------------------------------------
+    {/* -------------------------------------------------------- BBOX */ }
     const bounds = map.getBounds();
     const crs = map.options.crs;
 
@@ -906,9 +783,7 @@ export default function GeoJSONVTMap({
       northEast.y
     ].join(",");
 
-    // ------------------------------------------------------------
-    // Parámetros base WMS GetFeatureInfo
-    // ------------------------------------------------------------
+    {/* -------------------------------------------------------- PARAMS */ }
     const params = new URLSearchParams({
       SERVICE: "WMS",
       VERSION: version,
@@ -928,9 +803,7 @@ export default function GeoJSONVTMap({
       )
     });
 
-    // ------------------------------------------------------------
-    // WMS 1.3.0
-    // ------------------------------------------------------------
+    {/* -------------------------------------------------------- WMS 1.3.0 */ }
     if (version === "1.3.0") {
 
       params.set(
@@ -950,9 +823,7 @@ export default function GeoJSONVTMap({
 
     } else {
 
-      // --------------------------------------------------------
-      // WMS 1.1.1
-      // --------------------------------------------------------
+      {/* -------------------------------------------------------- WMS 1.1.1 */ }
       params.set(
         "SRS",
         layerConfig.crs || "EPSG:3857"
@@ -969,18 +840,12 @@ export default function GeoJSONVTMap({
       );
     }
 
-    /*
-     * ============================================================
-     * PROXY
-     * ============================================================
-     */
-
+    {/* -------------------------------------------------------- PROXY */ }
     if (
         layerConfig.proxy !== false
     ) {
 
-        const proxyUrl =
-            `${API_URL}/api/wms/proxy`;
+        const proxyUrl = `${API_URL}/api/wms/proxy`;
 
         params.set(
             "target",
@@ -989,13 +854,6 @@ export default function GeoJSONVTMap({
 
         return `${proxyUrl}?${params.toString()}`;
     }
-
-
-    /*
-     * ============================================================
-     * SIN PROXY
-     * ============================================================
-     */
 
     return `${layerConfig.url}?${params.toString()}`;
   };
@@ -1076,13 +934,6 @@ export default function GeoJSONVTMap({
             config,
             e.latlng
           );
-
-          /*console.log(
-            "[WMS GetFeatureInfo]",
-            {
-              url
-            }
-          );*/
 
           try {
             const response = await fetch(url, {
@@ -1275,12 +1126,7 @@ export default function GeoJSONVTMap({
       return null;
     }
 
-    /*
-     * ============================================================
-     * JSON / GEOJSON
-     * ============================================================
-     */
-
+    {/* -------------------------------------------------------- JSON/GEOJSON */ }
     if (
       contentType.includes("application/json") ||
       contentType.includes("geo+json") ||
@@ -1289,9 +1135,7 @@ export default function GeoJSONVTMap({
       try {
         const data = JSON.parse(text);
 
-        /*
-         * GeoJSON FeatureCollection
-         */
+        {/* -------------------------------------------------------- GeoJSON FeatureCollection */ }
         if (Array.isArray(data.features)) {
           return {
             type: "FeatureCollection",
@@ -1303,9 +1147,7 @@ export default function GeoJSONVTMap({
           };
         }
 
-        /*
-         * Feature individual
-         */
+        {/* -------------------------------------------------------- Feature Individual */ }
         if (
           data.type === "Feature" &&
           data.properties
@@ -1316,9 +1158,7 @@ export default function GeoJSONVTMap({
           };
         }
 
-        /*
-         * JSON genérico
-         */
+        {/* -------------------------------------------------------- Generic JSON */ }
         if (
           data &&
           typeof data === "object" &&
@@ -1343,14 +1183,7 @@ export default function GeoJSONVTMap({
       }
     }
 
-    /*
-     * ============================================================
-     * HTML
-     * ============================================================
-     *
-     * Lo conservamos como contenido especial.
-     */
-
+    {/* -------------------------------------------------------- HTML */ }
     if (
       contentType.includes("text/html") ||
       text.trim().startsWith("<")
@@ -1361,11 +1194,7 @@ export default function GeoJSONVTMap({
       };
     }
 
-    /*
-     * ============================================================
-     * TEXTO
-     * ============================================================
-     */
+    {/* -------------------------------------------------------- TEXT */ }
 
     if (text.trim()) {
       return {
@@ -1584,6 +1413,7 @@ function createTileLayer(tileIndex, geojson, style, pane, attribution) {
 }
 
 function createVectorLayer(geojson, { style = {}, cluster = false, popup = {}, pane = 'mediumPane', attribution = "" }) {
+  
   const geoLayer = L.geoJSON(geojson, {
     pointToLayer: (feature, latlng) => {
       return L.circleMarker(latlng, {
@@ -1596,26 +1426,39 @@ function createVectorLayer(geojson, { style = {}, cluster = false, popup = {}, p
     },
 
     onEachFeature: (feature, layer) => {
-      const props = feature.properties || {};
+      const container = document.createElement("div");
+      let root = null;
 
-      const content = popup.fields.map(key => [key, props[key]])
-        .map(([key, value]) => {
-          const alias = popup.aliases[key] || key;
+      // Vincula el nodo DOM vacío al popup
+      layer.bindPopup(container, {
+        minWidth: 250,
+        maxWidth: 350,
+      });
 
-          const val = formatValue(value);
+      // Renderiza React solo cuando el popup se abre
+      layer.on("popupopen", () => {
+        root = createRoot(container);
+        root.render(
+          <FeaturePopupTable
+            properties={feature.properties}
+            fields={popup.fields}
+            aliases={popup.aliases}
+            formatValue={formatValue}
+            title="Información"
+            subtitle="Tabla de Atributos"
+          />
+        );
+      });
 
-          return `<tr class="trtable">
-              <td style="font-weight:semibold; padding:6px;" class="tdalias">${alias}:</td>
-              <td style="font-weight:lighter; padding:6px;" class="tdvalues">${val}</td>
-            </tr>`;
-        })
-        .join("");
-
-      layer.bindPopup(`
-        <div style="max-height:300px; overflow-y:auto;">
-          <table>${content}</table>
-        </div>
-      `);
+      // Limpia el componente al cerrar el popup
+      layer.on("popupclose", () => {
+        if (root) {
+          setTimeout(() => {
+            root.unmount();
+            root = null;
+          }, 0);
+        }
+      });
     },
 
     pane: pane,
