@@ -69,13 +69,13 @@ export const footerConfig = {
     links: {
         Plataforma: [
             {
-                label: "Dashboard",
-                path: "/dashboard",
+                label: "Alertas Tempranas",
+                path: "/sata",
                 icon: LayoutDashboard,
             },
             {
-                label: "Alertas",
-                path: "/registro",
+                label: "Fichas de Monitoreo",
+                path: "/fichas-dashboard",
                 icon: ShieldAlert,
             },
             {
