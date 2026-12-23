@@ -143,7 +143,7 @@ export default function LandingPage({
                             <div className="flex flex-col sm:flex-row gap-4 mt-10">
 
                                 <Link
-                                    to="/dashboard"
+                                    to="/sata"
                                     className="inline-flex justify-center items-center gap-2 px-8 py-4 rounded-2xl bg-green-600 hover:bg-green-500 text-white font-semibold shadow-xl transition-all hover:-translate-y-1"
                                 >
                                     Explorar Dashboard →
@@ -346,7 +346,7 @@ export default function LandingPage({
                         </p>
 
                         <Link
-                            to="/dashboard"
+                            to="/sata"
                             className="bg-green-500 text-white hover:bg-green-400 transition-all px-8 py-4 rounded-2xl text-lg font-semibold shadow-2xl inline-flex items-center justify-center"
                         >
                             Ir al Dashboard
