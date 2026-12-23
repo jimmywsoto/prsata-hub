@@ -322,6 +322,9 @@ export default function FichasDashboard({
                         `}>
 
                             <GeoJSONVTMap
+                                mapOptions={{
+                                    mapZoom: 7,
+                                }}
                                 baseMapsConfig={baseMapsConfig}
                                 wmsLayersConfig={wmsLayersConfig}
                                 panesConfig={panesConfig}
