@@ -319,6 +319,9 @@ export default function SataDashboard({
                         `}>
 
                             <GeoJSONVTMap
+                                mapOptions={{
+                                    mapZoom: 7,
+                                }}
                                 baseMapsConfig={baseMapsConfig}
                                 wmsLayersConfig={wmsLayersConfig}
                                 panesConfig={panesConfig}
@@ -413,6 +416,9 @@ export default function SataDashboard({
                                         </div>
 
                                         <GeoJSONVTMap
+                                            mapOptions={{
+                                                mapZoom: 6,
+                                            }}
                                             baseMapsConfig={baseMapsConfig}
                                             panesConfig={panesConfig}
                                             data={{
