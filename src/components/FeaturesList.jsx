@@ -1,7 +1,8 @@
 {/* 
     DEVELOPER: Jimmy W. Cabrera Soto (jimmy.cabrera@ambienteyenergia.gob.ec - jwsingenieria@gmail.com)
     CREATE AT: October, 2026.
-    VERSIÓN: 2.1.1
+    UPDATED AT: December, 2026.
+    VERSIÓN: 2.2.0
 */}
 
 {/* -------------------------------------------------------- REACT */ }
@@ -28,6 +29,7 @@ import FileDropZone from "./FileDropZone";
 {/* -------------------------------------------------------- MAIN FUNCTION */ }
 export default function FeaturesList({
     title = "Panel de Features",
+    subtitle = "Sistema Nacional de Monitoreo de Bosques",
     featuresData,
     descriptiveField = "Default",
     setSelectedFeature,
@@ -289,6 +291,7 @@ export default function FeaturesList({
     }, [featuresData])
 
     useEffect(() => {
+        if(!selectedFeature || selectedFeature === null || selectedFeature === undefined) return;
         setSelectedFeature(selectedFeature);
     }, [selectedFeature])
 
@@ -296,25 +299,28 @@ export default function FeaturesList({
         <div className="w-full flex-1 flex flex-col justify-between h-full">
 
             {/* -------------------------------- HEADER */}
-            <div className="shadow-md">
+            <div className="shadow-md patterns-alt">
 
-                {/* -------------------------------- LEFT */}
-                <div className="flex px-4 py-3 items-center gap-4 bg-green-700/80 text-white ">
+                <div className="flex flex-col px-4 py-3 gap-1 text-green-700/80 ">
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
 
                         <FileText className="w-6 h-6" />
 
-                        <h1 className="text-xl font-bold ">
+                        <h1 className="text-lg font-semibold ">
                             {title}
                         </h1>
 
                     </div>
 
+                    <p className="text-xs tracking-wider text-gray-400 truncate">
+                        {subtitle}
+                    </p>
+
                 </div>
 
                 {/* -------------------------------- DROPZONE */}
-                {dropzone && <div className="flex bg-green-700/10">
+                {dropzone && <div className="flex bg-gray-400/10">
                     <FileDropZone
                         accept=".geojson,.json,.zip"
                         helperText="GeoJSON, JSON o Shapefile (.zip)"
@@ -326,7 +332,7 @@ export default function FeaturesList({
                 </div>}
 
                 {/* -------------------------------- FIELD DROPDOWN */}
-                <div className="flex px-4 py-2 gap-2 bg-green-700/10">
+                <div className="flex px-4 py-2 gap-2 bg-gray-400/10">
 
                     <FieldDropdown
                         fields={availableFields}
@@ -357,9 +363,7 @@ export default function FeaturesList({
             </div>
 
             {/* -------------------------------- FEATURES LIST */}
-            <div
-                className="h-full overflow-y-scroll"
-            >
+            <div className="h-full overflow-y-scroll">
                 {
                     features.map(
                         (
@@ -377,22 +381,18 @@ export default function FeaturesList({
                                     className={`p-2 border-b border-green-700/10 cursor-pointer transition-all
                                                 ${active
                                             ? "bg-green-700/10"
-                                            : "hover:bg-green-700/10"
+                                            : "hover:bg-green-700/5"
                                         }
                                             `}
                                 >
 
-                                    <div
-                                        className="flex items-center justify-between"
-                                    >
+                                    <div className="flex items-center justify-between">
 
-                                        <div
-                                            className="flex items-center gap-2"
-                                        >
+                                        <div className="flex items-center gap-2">
 
                                             <MapPinned className="w-6 h-6 text-green-700/50" />
 
-                                            <span className="textS-[var(--color-pattern-text)] text-green-700/70 text-sm font-medium">
+                                            <span className="text-green-700/70 text-xs font-semibold">
                                                 {
                                                     displayField === "Default"
                                                         ? `Feature ${index + 1}`
@@ -447,17 +447,17 @@ export default function FeaturesList({
             </div>
 
             {/* -------------------------------- SLIDE CONTROLS */}
-            <div className="flex items-center justify-center z-10 bg-green-700/10 px-4 py-3">
+            <div className="flex items-center justify-center z-10 patterns-alt px-4 py-2">
 
                 <button
                     onClick={previousFeature}
                     disabled={selectedIndex === 0}
-                    className="p-2 rounded-full bg-green-700/80 text-white disabled:opacity-40 cursor-pointer hover:bg-green-700/70"
+                    className="p-2 rounded-full border border-green-700/40 text-green-700/80 disabled:opacity-40 cursor-pointer hover:bg-green-700/10"
                 >
                     <ChevronLeft />
                 </button>
 
-                <div className="text-slate-500 text-sm min-w-[120px] text-center">
+                <div className="text-gray-400 text-xs min-w-[120px] text-center">
                     {
                         features.length > 0
                             ? `${selectedIndex + 1} / ${features.length}`
@@ -468,7 +468,7 @@ export default function FeaturesList({
                 <button
                     onClick={nextFeature}
                     disabled={selectedIndex >= features.length - 1}
-                    className="p-2 rounded-full bg-green-700/80 text-white disabled:opacity-40 cursor-pointer hover:bg-green-700/70"
+                    className="p-2 rounded-full border border-green-700/40 text-green-700/80 disabled:opacity-40 cursor-pointer hover:bg-green-700/10"
                 >
                     <ChevronRight />
                 </button>
