@@ -1,44 +1,102 @@
 {/* 
     DEVELOPER: Jimmy W. Cabrera Soto (jimmy.cabrera@ambienteyenergia.gob.ec - jwsingenieria@gmail.com)
     CREATE AT: February, 2026.
-    UPDATED AT: October, 2026
-    VERSIÓN: 2.1.1
+    UPDATED AT: December, 2026
+    VERSIÓN: 2.2.0
 */}
 
 {/* -------------------------------------------------------- REACT */ }
 import { useEffect, useMemo, useState, useRef } from "react";
+import {
+    Map,
+    ChartNoAxesCombined,
+    Table2,
+} from "lucide-react";
 
 {/* -------------------------------------------------------- DATA */ }
-import { FIELD_ALIASES, VISIBLE_FIELDS} from "../data/dataMeta";
+import { FIELD_ALIASES, VISIBLE_FIELDS } from "../data/dataMeta";
+import { baseMapsConfig } from "../config/basemaps.config";
 import { analiticBasemapsConfig } from "../config/basemaps.config";
 import { wmsLayersConfig } from "../config/wmsLayers.config";
 import { panesConfig } from "../config/panes.config";
-import { fichasLayersConfig } from "../config/layers.config";
+import { provinceLayersConfig, fichasLayersConfig } from "../config/layers.config";
+import { latestAlerts } from "../config/latestAlerts.config";
+
 
 {/* -------------------------------------------------------- COMPONENTS */ }
 import GeoJSONVTMap from "../components/GeoJSONVTMap";
-import MobileTab from "../components/MobileTab";
+import FeaturesList from "../components/FeaturesList";
+import ContentFichas from "../components/ContentFichas";
 
 import {
     multiGroupBy,
     applyFilters,
+    agruparParaStackedBar,
+    filtrarEstadistica,
+    reduceField
 } from "../components/CommonFunctions";
-
 import Loader from "../components/Loader";
-import FeaturesList from "../components/FeaturesList";
-import ContentFichas from "../components/ContentFichas";
 
 {/* -------------------------------------------------------- MAIN FUNCTION */ }
-export default function FichasMonitoreo({
+function DashboardTabs({ tabs, activeTab, onChange }) {
+
+    return (
+        <div className="flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl border border-gray-200/80 w-fit">
+
+            {tabs.map((tab) => {
+
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+
+                return (
+                    <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => onChange(tab.id)}
+                        aria-pressed={active}
+                        className={`
+                            relative flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 cursor-pointer
+                            ${active
+                                ? `
+                                    bg-white
+                                    text-emerald-800
+                                    shadow-sm
+                                    ring-1 ring-gray-200/80
+                                `
+                                : `
+                                    text-gray-500
+                                    hover:text-emerald-700
+                                    hover:bg-white/60
+                                `
+                            }
+                        `}
+                        title={tab.description}
+                    >
+                        <Icon size={17} strokeWidth={active ? 2.4 : 1.8} />
+
+                        <span className="hidden sm:inline">
+                            {tab.label}
+                        </span>
+
+                        {active && (
+                            <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 bg-emerald-600 rounded-full"/>
+                        )}
+
+                    </button>
+                );
+            })}
+
+        </div>
+    );
+}
+
+export default function FichasDashboard({
     externalLayers = [],
-    filters = { filters },
-    location = {},
-    onStats = () => {},
+    filters = { },
+    onStats = {},
 }) {
     const [rawData, setRawData] = useState(null);
-    const [mobileTab, setMobileTab] = useState("map");
-    const mapApiRef = useRef(null); // Desktop
-    const mapApiRef2 = useRef(null); // Móvil
+    const mapApiRef = useRef(null);
 
     const [features, setFeatures] = useState([]);
     const [selectedFeature, setSelectedFeature] = useState(null);
@@ -48,7 +106,7 @@ export default function FichasMonitoreo({
         fetch("/data/DB_FICHAS_MONITOREO_P.geojson")
             .then((res) => res.json())
             .then(setRawData)
-            .catch(console.error)
+            .catch(console.error);
     }, []);
 
     {/* ============================================================ FILTERED DATA */ }
@@ -67,23 +125,6 @@ export default function FichasMonitoreo({
 
         return { ...rawData, features };
     }, [rawData, filters]);
-
-    {/* ============================================================ FEATURES DATA */ }
-    /*useEffect(() => {
-
-        if(!rawData?.features) return;
-
-        const feats =
-            (rawData.features || []).map(
-                (feature, index) => ({
-                    ...feature,
-                    __originalIndex: index + 1
-                })
-            );
-
-        setFeatures(feats);
-
-    }, [rawData])*/
 
     useEffect(() => {
 
@@ -109,7 +150,7 @@ export default function FichasMonitoreo({
             campoXEsFecha: true,
             usarMes: true,
             dateFormat: "YYYY-MM-DD",
-            ordenarLabels: false,
+            ordenarLabels: true,
         }
 
         return {
@@ -120,49 +161,53 @@ export default function FichasMonitoreo({
             severidad: multiGroupBy(filteredData, "severidad"),
             delimitacion: multiGroupBy(filteredData, "delimitaci"),
             //anio: multiGroupBy(filteredData, "ano"),
-            //mes: multiGroupBy(filteredData, "fm_monit"),
-            //delxsev: agruparParaStackedBar(filteredData?.features, 'fm_monit', 'fm_severidad', stackedOptions),
-            //anioline: agruparParaStackedBar(filteredData?.features, 'fm_monit', 'fm_anio', stackedOptions)
+            //mes: multiGroupBy(filteredData, "fin"),
+
+            /*anio: multiGroupBy(filteredData, "ano", {
+                ordenarPor: "anio",
+                direccion: "asc",
+            }),
+
+            mes: multiGroupBy(filteredData, "fm_mntr", {
+                ordenarPor: "mes",
+                direccion: "asc",
+            }),*/
+
         };
     }, [filteredData]);
 
     useEffect(() => {
+        if (!stats) return;
         onStats(stats);
+
+        const provinciaArray = stats.provincia.map((val) => val[0]);
+
+        setMapFilters((prev) => ({
+            ...prev,
+            provincia: provinciaArray
+        }))
     }, [stats]);
 
-    const getActiveMapApi = () => {
-        // En pantallas pequeñas, la pestaña determina el contenido visible.
-        if (window.matchMedia("(max-width: 767px)").matches) {
-            return mobileTab === "map"
-                ? mapApiRef2.current
-                : null;
-        }
+    const [mapFilters, setMapFilters] = useState({
+        provincia: [],
+    });
+    
+    const [activeTab, setActiveTab] = useState("mapa");
 
-        return mapApiRef.current;
-    };
-
-    useEffect(() => {
-
-        if (!location) return;
-
-        const lng = location.lng;
-        const lat = location.lat;
-        const popup = location.label;
-
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
-        const mapApi = getActiveMapApi();
-
-        if (!mapApi) return;
-
-        mapApi.setLocation({
-            lat,
-            lng,
-            zoom: 14,
-            popup,
-        });
-        
-    }, [location]);
+    const tabs = [
+        {
+            id: "mapa",
+            label: "Mapa",
+            icon: Map,
+            description: "Visualización geográfica",
+        },
+        {
+            id: "tabla",
+            label: "Fichas de Monitoreo",
+            icon: Table2,
+            description: "Consulta de fichas",
+        },
+    ];
 
     useEffect(() => {
         if (!selectedFeature?.geometry?.coordinates) return;
@@ -170,11 +215,8 @@ export default function FichasMonitoreo({
         const [lng, lat] = selectedFeature.geometry.coordinates;
 
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
-        const mapApi = getActiveMapApi();
-
+        const mapApi = mapApiRef.current;
         if (!mapApi) return;
-
         mapApi.setLocation({
             lat,
             lng,
@@ -187,7 +229,7 @@ export default function FichasMonitoreo({
         `,
         });
         
-    }, [selectedFeature, mobileTab]);
+    }, [selectedFeature]);
 
     {/* ============================================================ RENDER */ }
     if (!rawData) {
@@ -195,143 +237,131 @@ export default function FichasMonitoreo({
     }
 
     return (
-        <div className="flex flex-col h-full">
 
-            <div className="flex flex-col h-screen w-screen overflow-hidden bg-gray-100">
-            
-                {/* Layout */}
-                <main className="flex-1 overflow-hidden">
+        <div className="flex flex-col h-full min-h-0 w-full overflow-hidden bg-gray-100">
 
-                    {/* Desktop View */}
-                    <div className="hidden md:grid md:grid-cols-6 h-full gap-4 p-4">
+            <main className="flex flex-1 min-h-0 min-w-0 gap-3 p-3 md:p-4 overflow-hidden">
 
-                        {/* Features List */}
-                        <aside className="col-span-1 w-full h-full overflow-y-auto rounded-lg  shadow-xl">
-                            <div className="h-full shadow-md overflow-auto bg-[var(--color-bg-pattern)] md:bg-transparent">
-                                <FeaturesList
-                                    title="Fichas de Monitoreo"
-                                    featuresData={features}
-                                    descriptiveField="fm_cod"
-                                    setSelectedFeature={setSelectedFeature}
-                                />
-                            </div>
-                        </aside>
+                {/* -------------------------------------------------------- CARDS METRIC */ }
+                <aside className="hidden lg:flex shrink-0 w-[250px] xl:w-[280px] h-full overflow-hidden">
 
-                        {/* Map */}
-                        <section className="col-span-3 flex-1 h-full min-w-0">
-                            <div className="h-full bg-white rounded-lg shadow-md overflow-hidden">
-                                <GeoJSONVTMap
-                                    baseMapsConfig={analiticBasemapsConfig}
-                                    wmsLayersConfig={wmsLayersConfig}
-                                    panesConfig={panesConfig}
-                                    data={{
-                                        geojson: filteredData,
-                                        name: "Clúster Fichas",
-                                        cluster: true,
-                                        style: {
-                                            fill: "rgb(249, 200, 76)",
-                                            stroke: 'rgb(249, 200, 76)',
-                                            width: 1,
-                                            radius: 12
-                                        },
-                                        popup: {
-                                            fields: VISIBLE_FIELDS.extended,
-                                            aliases: FIELD_ALIASES,
-                                        },
-                                        pane: "highestPane",
-                                    }}
-                                    defaultLayers={fichasLayersConfig.defaultLayers}
-                                    externalLayers={externalLayers}
-                                    filters={filters}
-                                    onMapReady={(api) => {
-                                        mapApiRef.current = api;
-                                    }}
-                                />
-                            </div>
-                        </section>
-                        
-                        {/* Content */}
-                        <aside className="col-span-2 h-full overflow-y-scroll">
-
-                            <div className="grid grid-cols-2 grid-rows-2 gap-2 h-full">
-
-                                {/* Fila 2 - Doughnut */}
-                                <div className="col-span-2 row-span-2 overflow-y-scroll row-span-1 bg-white rounded-lg shadow-md overflow-hidden flex items-center flex-col">
-                                    <ContentFichas content={selectedFeature?.properties}/>
-                                </div>
-
-                            </div>
-                        </aside>
-
+                    <div className="w-full h-full rounded-lg overflow-hidden">
+                        {/*<CardsContainer data={dataCards} />*/}
+                        <FeaturesList
+                            title="Fichas de Monitoreo"
+                            subtitle="Sistema Nacional de Monitoreo de Bosques"
+                            featuresData={features}
+                            descriptiveField="fm_cod"
+                            setSelectedFeature={setSelectedFeature}
+                        />
                     </div>
 
-                    {/* Mobile View */}
-                    <div className="h-full flex flex-col">
+                </aside>
 
-                        <div className="flex-1 overflow-hidden">
+                {/* -------------------------------------------------------- MAIN CONTENT */ }
+                <section className="flex flex-col flex-1 min-w-0 min-h-0 bg-white rounded-lg shadow-sm border border-gray-200/70 overflow-hidden">
 
-                            {mobileTab === "map" && (
-                                <GeoJSONVTMap
-                                    baseMapsConfig={analiticBasemapsConfig}
-                                    wmsLayersConfig={wmsLayersConfig}
-                                    panesConfig={panesConfig}
-                                    data={{
-                                        geojson: filteredData,
-                                        name: "Clúster Fichas",
-                                        cluster: true,
-                                        style: {
-                                            fill: "rgb(249, 200, 76)",
-                                            stroke: 'rgb(249, 200, 76)',
-                                            width: 1,
-                                            radius: 12
-                                        },
-                                        popup: {
-                                            fields: VISIBLE_FIELDS.extended,
-                                            aliases: FIELD_ALIASES,
-                                        },
-                                        pane: "highestPane",
-                                    }}
-                                    defaultLayers={fichasLayersConfig.defaultLayers}
-                                    externalLayers={externalLayers}
-                                    filters={filters}
-                                    onMapReady={(api) => {
-                                        mapApiRef2.current = api;
-                                    }}
-                                />
-                            )}
+                    {/* -------------------------------------------------------- HEADER NAVIGATION */ }
+                    <header className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-2 border-b border-gray-100 bg-white patterns-alt">
 
-                            {mobileTab === "cards" && (
-                                <FeaturesList
-                                    title="Fichas de Monitoreo"
-                                    featuresData={features}
-                                    descriptiveField="fm_cod"
-                                    setSelectedFeature={setSelectedFeature}
-                                />
-                            )}
+                        {/* TITLE */}
+                        <div className="flex flex-col min-w-0">
 
-                            {mobileTab === "charts" && (
-                                <div className="grid grid-cols-2 grid-rows-2 gap-2 h-full">
+                            <h2 className="text-lg font-semibold text-green-700/80 flex items-center gap-2">
 
-                                    {/* Fila 2 - Doughnut */}
-                                    <div className="col-span-2 row-span-2 overflow-y-scroll row-span-1 bg-white  shadow-md overflow-hidden flex items-center flex-col">
-                                        <ContentFichas content={selectedFeature?.properties}/>
-                                    </div>
+                                <span className="w-1.5 h-1.5 rounded-full bg-green-700/80"/>
+                                Fichas de Monitoreo Satelital
 
-                                </div>
-                            )}
+                            </h2>
+
+                            <span className="text-[11px] text-green-700/80 ml-3.5">
+                                Sistema Nacional de Monitoreo de Bosques (SNMB)
+                            </span>
 
                         </div>
 
-                        <MobileTab 
-                            mobileTab={mobileTab} 
-                            setMobileTab={setMobileTab}
+                        {/* TABS */}
+                        <DashboardTabs
+                            tabs={tabs}
+                            activeTab={activeTab}
+                            onChange={setActiveTab}
                         />
+
+                    </header>
+
+                    {/* -------------------------------------------------------- ACTIVE VIEW */ }
+                    <div className="flex-1 min-h-0 min-w-0 relative overflow-hidden bg-gray-50/50">
+
+                        {/* -------------------------------------------------------- MAP */ }
+                        <div className={`
+                            absolute inset-0
+                            ${activeTab === "mapa"
+                                ? "visible z-10"
+                                : "invisible pointer-events-none z-0"
+                            }
+                        `}>
+
+                            <GeoJSONVTMap
+                                mapOptions={{
+                                    mapZoom: 7,
+                                }}
+                                baseMapsConfig={analiticBasemapsConfig}
+                                wmsLayersConfig={wmsLayersConfig}
+                                panesConfig={panesConfig}
+                                data={{
+                                    geojson: filteredData,
+                                    name: "Clúster Fichas",
+                                    cluster: true,
+                                    style: {
+                                        fill: "rgb(249, 200, 76)",
+                                        stroke: "rgb(249, 200, 76)",
+                                        width: 1,
+                                        radius: 12,
+                                    },
+                                    popup: {
+                                        fields: VISIBLE_FIELDS.extended,
+                                        aliases: FIELD_ALIASES,
+                                    },
+                                    pane: "highestPane",
+                                }}
+                                defaultLayers={fichasLayersConfig.defaultLayers}
+                                externalLayers={externalLayers}
+                                filters={filters}
+                                onMapReady={(api) => {
+                                    mapApiRef.current = api;
+                                }}
+                            />
+
+                        </div>
+
+                        {/* -------------------------------------------------------- TABLA */ }
+                        <div className={`
+                            absolute inset-0
+                            ${activeTab === "tabla"
+                                ? "visible z-10"
+                                : "invisible pointer-events-none z-0"
+                            }
+                        `}>
+
+                            <aside className="col-span-2 h-full overflow-y-scroll">
+
+                                <div className="grid grid-cols-2 grid-rows-2 gap-2 h-full">
+
+                                    {/* Fila 2 - Doughnut */}
+                                    <div className="col-span-2 row-span-2 overflow-y-scroll row-span-1 bg-white rounded-lg shadow-md overflow-hidden flex items-center flex-col">
+                                        <ContentFichas content={selectedFeature?.properties} />
+                                    </div>
+
+                                </div>
+                            </aside>
+
+                        </div>
 
                     </div>
 
-                </main>
-                
-            </div>
+                </section>
+
+            </main>
 
         </div>
     );
